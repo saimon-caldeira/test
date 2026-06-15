@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head><script src="/_sdk/telemetry_sdk.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RunGear Store</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Outfit', sans-serif; }
+    .product-card:hover { transform: translateY(-4px); }
+    .product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .fade-in { animation: fadeIn 0.4s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .toast { animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.5s forwards; }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto bg-slate-950 text-white"><!-- Toast Container -->
+   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2"></div><!-- Navigation -->
+   <nav class="sticky top-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+     <h1 id="nav-logo" class="text-xl font-bold text-emerald-400 cursor-pointer" onclick="showPage('home')">⚡ RunGear</h1>
+     <div class="hidden md:flex gap-6 text-sm text-slate-300"><a onclick="showPage('home')" class="cursor-pointer hover:text-emerald-400 transition">Início</a> <a onclick="showPage('products')" class="cursor-pointer hover:text-emerald-400 transition">Produtos</a>
+     </div>
+     <div class="flex items-center gap-3"><button onclick="showPage('cart')" class="relative p-2 hover:bg-slate-800 rounded-lg transition"> <i data-lucide="shopping-cart" class="w-5 h-5"></i> <span id="cart-badge" class="absolute -top-1 -right-1 bg-emerald-500 text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold hidden">0</span> </button> <button id="account-btn" onclick="showPage('account')" class="p-2 hover:bg-slate-800 rounded-lg transition"> <i data-lucide="user" class="w-5 h-5"></i> </button> <button class="md:hidden p-2 hover:bg-slate-800 rounded-lg" onclick="toggleMobile()"> <i data-lucide="menu" class="w-5 h-5"></i> </button>
+     </div>
+    </div><!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-3 border-t border-slate-800"><a onclick="showPage('home'); toggleMobile()" class="block py-2 text-slate-300 hover:text-emerald-400 cursor-pointer">Início</a> <a onclick="showPage('products'); toggleMobile()" class="block py-2 text-slate-300 hover:text-emerald-400 cursor-pointer">Produtos</a>
+    </div>
+   </nav><!-- Pages --> <!-- HOME -->
+   <section id="page-home" class="fade-in">
+    <div class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 py-20 md:py-32 px-4">
+     <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-10 left-10 w-72 h-72 bg-emerald-500 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-10 right-10 w-96 h-96 bg-cyan-500 rounded-full blur-3xl"></div>
+     </div>
+     <div class="relative max-w-4xl mx-auto text-center">
+      <p class="text-emerald-400 font-medium text-sm tracking-widest uppercase mb-4">Performance &amp; Estilo</p>
+      <h2 id="hero-title" class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">Corra mais rápido.<br>
+       Vista-se melhor.</h2>
+      <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto mb-8">Roupas de corrida de alta performance para atletas que não abrem mão do estilo.</p><button onclick="showPage('products')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-8 py-3 rounded-full transition transform hover:scale-105"> Ver Coleção <i data-lucide="arrow-right" class="w-4 h-4 inline ml-1"></i> </button>
+     </div>
+    </div><!-- Featured -->
+    <div class="max-w-7xl mx-auto px-4 py-16">
+     <h3 class="text-2xl font-bold mb-8">🔥 Destaques</h3>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="featured-grid"></div>
+    </div>
+   </section><!-- PRODUCTS -->
+   <section id="page-products" class="hidden fade-in max-w-7xl mx-auto px-4 py-10">
+    <h2 class="text-3xl font-bold mb-2">Todos os Produtos</h2>
+    <p class="text-slate-400 mb-8">Encontre o equipamento perfeito para seu treino</p>
+    <div class="flex flex-wrap gap-2 mb-8"><button onclick="filterProducts('all')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-emerald-500 text-white">Todos</button> <button onclick="filterProducts('camiseta')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Camisetas</button> <button onclick="filterProducts('shorts')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Shorts</button> <button onclick="filterProducts('tenis')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Tênis</button> <button onclick="filterProducts('acessorio')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Acessórios</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="products-grid"></div>
+   </section><!-- CART -->
+   <section id="page-cart" class="hidden fade-in max-w-4xl mx-auto px-4 py-10">
+    <h2 class="text-3xl font-bold mb-8"><i data-lucide="shopping-cart" class="w-7 h-7 inline mr-2"></i>Seu Carrinho</h2>
+    <div id="cart-items"></div>
+    <div id="cart-empty" class="hidden text-center py-16">
+     <div class="text-6xl mb-4">
+      🛒
+     </div>
+     <p class="text-slate-400 text-lg">Seu carrinho está vazio</p><button onclick="showPage('products')" class="mt-4 text-emerald-400 hover:text-emerald-300 font-medium">Explorar produtos →</button>
+    </div>
+    <div id="cart-summary" class="hidden mt-8 bg-slate-900 rounded-2xl p-6 border border-slate-800">
+     <div class="flex justify-between items-center mb-4"><span class="text-slate-400">Subtotal</span> <span id="cart-subtotal" class="text-xl font-bold">R$ 0,00</span>
+     </div>
+     <div class="flex justify-between items-center mb-6"><span class="text-slate-400">Frete</span> <span class="text-emerald-400 font-medium">Grátis</span>
+     </div>
+     <div class="flex justify-between items-center border-t border-slate-700 pt-4 mb-6"><span class="font-bold text-lg">Total</span> <span id="cart-total" class="text-2xl font-bold text-emerald-400">R$ 0,00</span>
+     </div><button onclick="checkout()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition"> Finalizar Compra </button>
+    </div>
+   </section><!-- ACCOUNT -->
+   <section id="page-account" class="hidden fade-in max-w-md mx-auto px-4 py-10">
+    <div id="account-login" class="bg-slate-900 rounded-2xl p-8 border border-slate-800">
+     <h2 class="text-2xl font-bold mb-6 text-center">Criar Conta</h2>
+     <form id="signup-form" class="space-y-4">
+      <div><label for="signup-name" class="block text-sm text-slate-400 mb-1">Nome completo</label> <input type="text" id="signup-name" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+      </div>
+      <div><label for="signup-email" class="block text-sm text-slate-400 mb-1">E-mail</label> <input type="email" id="signup-email" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+      </div>
+      <div><label for="signup-pass" class="block text-sm text-slate-400 mb-1">Criar senha</label> <input type="password" id="signup-pass" required minlength="6" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+      </div><button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition">Criar Conta</button>
+     </form>
+     <p class="text-center text-slate-500 text-sm mt-4">Já tem conta? <a onclick="showLogin()" class="text-emerald-400 cursor-pointer hover:underline">Entrar</a></p>
+    </div>
+    <div id="account-signin" class="hidden bg-slate-900 rounded-2xl p-8 border border-slate-800">
+     <h2 class="text-2xl font-bold mb-6 text-center">Entrar</h2>
+     <form id="signin-form" class="space-y-4">
+      <div><label for="signin-email" class="block text-sm text-slate-400 mb-1">E-mail</label> <input type="email" id="signin-email" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+      </div>
+      <div><label for="signin-pass" class="block text-sm text-slate-400 mb-1">Senha</label> <input type="password" id="signin-pass" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+      </div><button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition">Entrar</button>
+     </form>
+     <p class="text-center text-slate-500 text-sm mt-4">Não tem conta? <a onclick="showSignup()" class="text-emerald-400 cursor-pointer hover:underline">Criar conta</a></p>
+    </div>
+    <div id="account-profile" class="hidden bg-slate-900 rounded-2xl p-8 border border-slate-800 text-center">
+     <div class="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="user" class="w-10 h-10 text-emerald-400"></i>
+     </div>
+     <h2 id="profile-name" class="text-2xl font-bold"></h2>
+     <p id="profile-email" class="text-slate-400 mb-6"></p>
+     <div class="bg-slate-800 rounded-xl p-4 mb-6 text-left">
+      <p class="text-sm text-slate-400">Itens no carrinho</p>
+      <p id="profile-cart-count" class="text-lg font-bold text-emerald-400">0</p>
+     </div><button onclick="logout()" class="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 font-medium py-3 rounded-xl transition">Sair da conta</button>
+    </div>
+   </section>
+  </div>
+  <script>
+// Products data
+const products = [
+  { id: 'p1', name: 'Camiseta DryFit Pro', price: 149.90, category: 'camiseta', color: 'from-emerald-600 to-teal-700', emoji: '👕', featured: true },
+  { id: 'p2', name: 'Shorts Ultra Light', price: 119.90, category: 'shorts', color: 'from-blue-600 to-indigo-700', emoji: '🩳', featured: true },
+  { id: 'p3', name: 'Tênis AirStrike X', price: 499.90, category: 'tenis', color: 'from-orange-600 to-red-700', emoji: '👟', featured: true },
+  { id: 'p4', name: 'Camiseta Neon Run', price: 129.90, category: 'camiseta', color: 'from-pink-600 to-purple-700', emoji: '👕' },
+  { id: 'p5', name: 'Shorts Flex Motion', price: 139.90, category: 'shorts', color: 'from-cyan-600 to-blue-700', emoji: '🩳' },
+  { id: 'p6', name: 'Tênis CloudStep', price: 599.90, category: 'tenis', color: 'from-violet-600 to-purple-800', emoji: '👟' },
+  { id: 'p7', name: 'Boné UltraVent', price: 79.90, category: 'acessorio', color: 'from-amber-600 to-orange-700', emoji: '🧢' },
+  { id: 'p8', name: 'Meias Compression', price: 49.90, category: 'acessorio', color: 'from-slate-600 to-slate-800', emoji: '🧦' },
+];
+
+let cart = [];
+let currentUser = null;
+let allData = [];
+
+// Data SDK
+const dataHandler = {
+  onDataChanged(data) {
+    allData = data;
+    if (currentUser) {
+      cart = data.filter(d => d.type === 'cart' && d.user_email === currentUser.email);
+    }
+    updateCartBadge();
+    if (!document.getElementById('page-cart').classList.contains('hidden')) renderCart();
+  }
+};
+
+(async () => {
+  const r = await window.dataSdk.init(dataHandler);
+  if (!r.isOk) console.error('Data SDK init failed');
+})();
+
+// Element SDK
+const defaultConfig = {
+  store_name: 'RunGear',
+  hero_title: 'Corra mais rápido.\nVista-se melhor.',
+  background_color: '#020617',
+  surface_color: '#0f172a',
+  text_color: '#ffffff',
+  primary_color: '#10b981',
+  secondary_color: '#94a3b8',
+  font_family: 'Outfit',
+  font_size: 16
+};
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const app = document.getElementById('app');
+    app.style.backgroundColor = config.background_color || defaultConfig.background_color;
+    app.style.color = config.text_color || defaultConfig.text_color;
+    app.style.fontFamily = `${config.font_family || defaultConfig.font_family}, sans-serif`;
+
+    const logo = document.getElementById('nav-logo');
+    logo.textContent = '⚡ ' + (config.store_name || defaultConfig.store_name);
+    logo.style.color = config.primary_color || defaultConfig.primary_color;
+
+    const hero = document.getElementById('hero-title');
+    if (hero) {
+      const title = config.hero_title || defaultConfig.hero_title;
+      hero.innerHTML = title.replace(/\n/g, '<br>');
+    }
+  },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); } },
+      { get: () => config.secondary_color || defaultConfig.secondary_color, set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); } },
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } },
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['store_name', config.store_name || defaultConfig.store_name],
+    ['hero_title', config.hero_title || defaultConfig.hero_title],
+  ])
+});
+
+// Navigation
+function showPage(page) {
+  document.querySelectorAll('[id^="page-"]').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById('page-' + page);
+  target.classList.remove('hidden');
+  target.classList.remove('fade-in');
+  void target.offsetWidth;
+  target.classList.add('fade-in');
+  if (page === 'cart') renderCart();
+  if (page === 'account') renderAccount();
+  if (page === 'products') renderProducts('all');
+  window.scrollTo(0, 0);
+}
+
+function toggleMobile() {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+}
+
+// Toast
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast px-4 py-3 rounded-xl text-sm font-medium shadow-lg ${type === 'success' ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// Products rendering
+function createProductCard(p) {
+  return `
+    <div class="product-card bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10">
+      <div class="bg-gradient-to-br ${p.color} h-40 flex items-center justify-center text-6xl">${p.emoji}</div>
+      <div class="p-4">
+        <span class="text-xs text-slate-500 uppercase tracking-wider">${p.category}</span>
+        <h4 class="font-semibold mt-1 mb-2">${p.name}</h4>
+        <div class="flex items-center justify-between">
+          <span class="text-emerald-400 font-bold text-lg">R$ ${p.price.toFixed(2).replace('.', ',')}</span>
+          <button onclick="addToCart('${p.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-white p-2 rounded-lg transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderProducts(filter) {
+  const grid = document.getElementById('products-grid');
+  const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+  grid.innerHTML = filtered.map(createProductCard).join('');
+  lucide.createIcons();
+}
+
+function renderFeatured() {
+  const grid = document.getElementById('featured-grid');
+  grid.innerHTML = products.filter(p => p.featured).map(createProductCard).join('');
+  lucide.createIcons();
+}
+
+function filterProducts(cat) {
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.className = 'filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+  });
+  event.target.className = 'filter-btn px-4 py-2 rounded-full text-sm font-medium bg-emerald-500 text-white';
+  renderProducts(cat);
+}
+
+// Cart
+async function addToCart(productId) {
+  if (!currentUser) {
+    showToast('Faça login para adicionar ao carrinho', 'error');
+    showPage('account');
+    return;
+  }
+  if (allData.length >= 999) {
+    showToast('Limite de itens atingido', 'error');
+    return;
+  }
+  const existing = cart.find(c => c.product_id === productId);
+  if (existing) {
+    const r = await window.dataSdk.update({ ...existing, quantity: existing.quantity + 1 });
+    if (r.isOk) showToast('Quantidade atualizada!');
+  } else {
+    const r = await window.dataSdk.create({ type: 'cart', product_id: productId, quantity: 1, user_name: currentUser.name, user_email: currentUser.email });
+    if (r.isOk) showToast('Adicionado ao carrinho!');
+  }
+}
+
+async function updateQty(backendId, delta) {
+  const item = cart.find(c => c.__backendId === backendId);
+  if (!item) return;
+  const newQty = item.quantity + delta;
+  if (newQty <= 0) {
+    await window.dataSdk.delete(item);
+    showToast('Item removido');
+  } else {
+    await window.dataSdk.update({ ...item, quantity: newQty });
+  }
+}
+
+async function removeItem(backendId) {
+  const item = cart.find(c => c.__backendId === backendId);
+  if (item) {
+    await window.dataSdk.delete(item);
+    showToast('Item removido');
+  }
+}
+
+function renderCart() {
+  const itemsEl = document.getElementById('cart-items');
+  const emptyEl = document.getElementById('cart-empty');
+  const summaryEl = document.getElementById('cart-summary');
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    summaryEl.classList.add('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+  summaryEl.classList.remove('hidden');
+
+  let total = 0;
+  itemsEl.innerHTML = cart.map(c => {
+    const p = products.find(pr => pr.id === c.product_id);
+    if (!p) return '';
+    const subtotal = p.price * c.quantity;
+    total += subtotal;
+    return `
+      <div class="flex items-center gap-4 bg-slate-900 rounded-xl p-4 mb-3 border border-slate-800">
+        <div class="w-14 h-14 bg-gradient-to-br ${p.color} rounded-lg flex items-center justify-center text-2xl flex-shrink-0">${p.emoji}</div>
+        <div class="flex-1 min-w-0">
+          <h4 class="font-medium text-sm truncate">${p.name}</h4>
+          <p class="text-emerald-400 text-sm font-bold">R$ ${p.price.toFixed(2).replace('.', ',')}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="updateQty('${c.__backendId}', -1)" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 rounded-lg flex items-center justify-center text-sm">−</button>
+          <span class="w-6 text-center text-sm font-medium">${c.quantity}</span>
+          <button onclick="updateQty('${c.__backendId}', 1)" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 rounded-lg flex items-center justify-center text-sm">+</button>
+        </div>
+        <button onclick="removeItem('${c.__backendId}')" class="text-red-400 hover:text-red-300 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      </div>`;
+  }).join('');
+
+  document.getElementById('cart-subtotal').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+  document.getElementById('cart-total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+  lucide.createIcons();
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cart-badge');
+  const count = cart.reduce((sum, c) => sum + c.quantity, 0);
+  if (count > 0) {
+    badge.textContent = count;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function checkout() {
+  if (cart.length === 0) return;
+  showToast('Compra finalizada com sucesso! 🎉');
+  cart.forEach(async (item) => await window.dataSdk.delete(item));
+}
+
+// Account
+function renderAccount() {
+  const loginEl = document.getElementById('account-login');
+  const signinEl = document.getElementById('account-signin');
+  const profileEl = document.getElementById('account-profile');
+
+  if (currentUser) {
+    loginEl.classList.add('hidden');
+    signinEl.classList.add('hidden');
+    profileEl.classList.remove('hidden');
+    document.getElementById('profile-name').textContent = currentUser.name;
+    document.getElementById('profile-email').textContent = currentUser.email;
+    document.getElementById('profile-cart-count').textContent = cart.length;
+  } else {
+    profileEl.classList.add('hidden');
+    loginEl.classList.remove('hidden');
+    signinEl.classList.add('hidden');
+  }
+  lucide.createIcons();
+}
+
+function showLogin() {
+  document.getElementById('account-login').classList.add('hidden');
+  document.getElementById('account-signin').classList.remove('hidden');
+}
+function showSignup() {
+  document.getElementById('account-signin').classList.add('hidden');
+  document.getElementById('account-login').classList.remove('hidden');
+}
+
+document.getElementById('signup-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  if (!name || !email) return;
+  currentUser = { name, email };
+  localStorage.setItem('rungear_user', JSON.stringify(currentUser));
+  cart = allData.filter(d => d.type === 'cart' && d.user_email === email);
+  updateCartBadge();
+  showToast('Conta criada com sucesso!');
+  renderAccount();
+});
+
+document.getElementById('signin-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const email = document.getElementById('signin-email').value.trim();
+  if (!email) return;
+  const userData = allData.filter(d => d.user_email === email);
+  currentUser = { name: userData.length > 0 ? userData[0].user_name : email.split('@')[0], email };
+  localStorage.setItem('rungear_user', JSON.stringify(currentUser));
+  cart = allData.filter(d => d.type === 'cart' && d.user_email === email);
+  updateCartBadge();
+  showToast('Bem-vindo de volta!');
+  renderAccount();
+});
+
+function logout() {
+  currentUser = null;
+  cart = [];
+  localStorage.removeItem('rungear_user');
+  updateCartBadge();
+  showToast('Você saiu da conta');
+  renderAccount();
+}
+
+// Init
+const saved = localStorage.getItem('rungear_user');
+if (saved) {
+  currentUser = JSON.parse(saved);
+  cart = allData.filter(d => d.type === 'cart' && d.user_email === currentUser.email);
+}
+
+renderFeatured();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0c1ec6c762ec6c1',t:'MTc4MTUzMDE2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
